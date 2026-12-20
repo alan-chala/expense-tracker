@@ -110,29 +110,47 @@ const sampleExpenses: Expense[] = [
   },
 ];
 
-const additionalDescriptions = [
-  "Coffee",
-  "Taxi",
-  "Lunch",
-  "Groceries",
-  "Parking",
-  "Pharmacy",
-  "Streaming",
-  "Utilities",
+const additionalExpensesByCategory = [
+  ...Array.from({ length: 14 }, (_, index) => ({
+    category: "Food" as const,
+    amount: index === 13 ? 27600 : 28000,
+  })),
+  ...Array.from({ length: 6 }, (_, index) => ({
+    category: "Transport" as const,
+    amount: index === 5 ? 16085 : 16083,
+  })),
+  ...Array.from({ length: 6 }, (_, index) => ({
+    category: "Leisure" as const,
+    amount: index === 5 ? 15520 : 15516,
+  })),
+  ...Array.from({ length: 8 }, () => ({
+    category: "Health" as const,
+    amount: 11000,
+  })),
 ];
 
-const additionalExpenses: Expense[] = Array.from(
-  { length: 34 },
-  (_, index) => ({
-    id: `expense-${index + 9}`,
-    amount: index === 33 ? 19694 : 19682,
-    date: `2026-12-${String(8 - (index % 8)).padStart(2, "0")}`,
-    description: additionalDescriptions[index % additionalDescriptions.length],
-    category: expenseCategories[index % expenseCategories.length],
-    paymentMethod: paymentMethods[index % paymentMethods.length],
-    notes: "",
-    recurringMonthly: false,
-  }),
+const categoryDescriptions = {
+  Food: ["Coffee", "Lunch", "Groceries", "Bakery"],
+  Transport: ["Taxi", "Parking", "Bus fare"],
+  Leisure: ["Streaming", "Books", "Cinema"],
+  Health: ["Pharmacy", "Medical supplies", "Check-up"],
+  Housing: ["Utilities"],
+};
+
+const additionalExpenses: Expense[] = additionalExpensesByCategory.map(
+  (expense, index) => {
+    const descriptions = categoryDescriptions[expense.category];
+    return {
+      id: `expense-${index + 9}`,
+      amount: expense.amount,
+      date: `2026-12-${String(8 - (index % 8)).padStart(2, "0")}`,
+      description: descriptions[index % descriptions.length],
+      category: expense.category,
+      paymentMethod: paymentMethods[index % paymentMethods.length],
+      notes: "",
+      recurringMonthly: false,
+    };
+  },
 );
 
 const initialExpenses = sortExpensesByDate([

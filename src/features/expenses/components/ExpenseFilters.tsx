@@ -1,9 +1,6 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  expenseCategories,
-  type ExpenseCategory,
-} from "../types";
+import { expenseCategories, type ExpenseCategory } from "../types";
 
 type ExpenseFiltersProps = {
   search: string;
