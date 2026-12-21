@@ -26,8 +26,8 @@ export const ExpenseForm = ({
   onSubmit,
   onCancel,
 }: ExpenseFormProps) => {
-  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
     onSubmit();
   };
 
@@ -214,11 +214,11 @@ export const ExpenseForm = ({
           type="button"
           variant="outline"
           onClick={onCancel}
-          className="h-10 flex-1 rounded-lg"
+          className="h-10 flex-1 rounded-lg cursor-pointer"
         >
           Cancel
         </Button>
-        <Button type="submit" className="h-10 flex-1 rounded-lg">
+        <Button type="submit" className="h-10 flex-1 rounded-lg cursor-pointer">
           Save expense
         </Button>
       </div>

@@ -1,27 +1,24 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  expenseCategories,
-  type ExpenseCategory,
-} from "../types";
+import type { TransactionTypeFilter } from "../types";
 
-type ExpenseFiltersProps = {
+type TransactionFiltersProps = {
   search: string;
-  category: ExpenseCategory | "";
   month: string;
+  type: TransactionTypeFilter;
   onSearchChange: (search: string) => void;
-  onCategoryChange: (category: ExpenseCategory | "") => void;
   onMonthChange: (month: string) => void;
+  onTypeChange: (type: TransactionTypeFilter) => void;
 };
 
-export const ExpenseFilters = ({
+export const TransactionFilters = ({
   search,
-  category,
   month,
+  type,
   onSearchChange,
-  onCategoryChange,
   onMonthChange,
-}: ExpenseFiltersProps) => (
+  onTypeChange,
+}: TransactionFiltersProps) => (
   <div className="grid gap-2 sm:grid-cols-[minmax(12rem,1fr)_minmax(9rem,0.65fr)_minmax(9rem,0.65fr)]">
     <div className="relative">
       <Search
@@ -29,30 +26,25 @@ export const ExpenseFilters = ({
         className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
       />
       <Input
-        aria-label="Search description or notes"
+        aria-label="Search transaction description or notes"
         placeholder="Search description or notes..."
         value={search}
         onChange={(event) => onSearchChange(event.currentTarget.value)}
         className="h-10 rounded-lg pl-9 text-sm"
       />
     </div>
-
     <select
-      aria-label="Filter by category"
-      value={category}
+      aria-label="Filter by transaction type"
+      value={type}
       onChange={(event) =>
-        onCategoryChange(event.currentTarget.value as ExpenseCategory | "")
+        onTypeChange(event.currentTarget.value as TransactionTypeFilter)
       }
       className="h-10 min-w-0 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
     >
-      <option value="">All categories</option>
-      {expenseCategories.map((expenseCategory) => (
-        <option key={expenseCategory} value={expenseCategory}>
-          {expenseCategory}
-        </option>
-      ))}
+      <option value="all">All transactions</option>
+      <option value="income">Income</option>
+      <option value="expense">Expenses</option>
     </select>
-
     <Input
       aria-label="Filter by month"
       type="month"
