@@ -23,11 +23,11 @@ export type DailySpending = {
   isToday: boolean;
 };
 
-export type CashFlowDay = {
-  day: number;
+export type CashFlowMonth = {
+  month: string;
+  monthLabel: string;
   income: number;
   expenses: number;
-  dateLabel: string;
 };
 
 export type DashboardSummary = {
@@ -36,9 +36,6 @@ export type DashboardSummary = {
   spent: number;
   incomeTotal: number;
   netCashFlow: number;
-  budget: number;
-  budgetRemaining: number;
-  budgetPercentage: number;
   dailyAverage: number;
   projectedTotal: number;
   daysRemaining: number;
@@ -46,9 +43,8 @@ export type DashboardSummary = {
   topCategory: CategorySummary | null;
   categories: CategorySummary[];
   dailySpending: DailySpending[];
-  cashFlowDaily: CashFlowDay[];
+  cashFlowMonthly: CashFlowMonth[];
   recentExpenses: Expense[];
-  recentIncomes: Income[];
   spendingChange: number | null;
   isCurrentMonth: boolean;
 };
@@ -83,7 +79,6 @@ export const getDashboardSummary = (
   expenses: Expense[],
   incomes: Income[],
   selectedMonth: string,
-  budget: number,
   today = new Date(),
 ): DashboardSummary => {
   const monthExpenses = expenses.filter((expense) =>
@@ -151,19 +146,7 @@ export const getDashboardSummary = (
       }).format(new Date(`${date}T00:00:00Z`)),
     };
   });
-  const cashFlowDaily = dailySpending.map(({ day, dateLabel }) => {
-    const date = `${selectedMonth}-${String(day).padStart(2, "0")}`;
-    return {
-      day,
-      dateLabel,
-      income: monthIncomes
-        .filter((income) => income.date === date)
-        .reduce((total, income) => total + income.amount, 0),
-      expenses: monthExpenses
-        .filter((expense) => expense.date === date)
-        .reduce((total, expense) => total + expense.amount, 0),
-    };
-  });
+  const cashFlowMonthly = getMonthlyCashFlow(expenses, incomes, selectedMonth);
   const incomeTotal = monthIncomes.reduce(
     (total, income) => total + income.amount,
     0,
@@ -171,17 +154,12 @@ export const getDashboardSummary = (
   const previousSpent = sumExpenses(previousMonthExpenses);
   const spendingChange =
     previousSpent > 0 ? ((spent - previousSpent) / previousSpent) * 100 : null;
-  const budgetRemaining = budget - spent;
-
   return {
     monthLabel: formatMonth(selectedMonth),
     previousMonthLabel: formatMonth(previousMonth),
     spent,
     incomeTotal,
     netCashFlow: incomeTotal - spent,
-    budget,
-    budgetRemaining,
-    budgetPercentage: budget > 0 ? Math.min((spent / budget) * 100, 100) : 0,
     dailyAverage,
     projectedTotal:
       dailyAverage > 0
@@ -192,14 +170,36 @@ export const getDashboardSummary = (
     topCategory,
     categories,
     dailySpending,
-    cashFlowDaily,
+    cashFlowMonthly,
     recentExpenses: sortExpensesByDate(monthExpenses).slice(0, 4),
-    recentIncomes: [...monthIncomes]
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 4),
     spendingChange,
     isCurrentMonth,
   };
+};
+
+export const getMonthlyCashFlow = (
+  expenses: Expense[],
+  incomes: Income[],
+  selectedMonth: string,
+  monthCount = 6,
+): CashFlowMonth[] => {
+  const firstMonth = shiftMonth(selectedMonth, -(monthCount - 1));
+  return Array.from({ length: monthCount }, (_, index) => {
+    const month = shiftMonth(firstMonth, index);
+    return {
+      month,
+      monthLabel: new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        timeZone: "UTC",
+      }).format(new Date(`${month}-01T00:00:00Z`)),
+      income: incomes
+        .filter((income) => income.date.startsWith(month))
+        .reduce((total, income) => total + income.amount, 0),
+      expenses: sumExpenses(
+        expenses.filter((expense) => expense.date.startsWith(month)),
+      ),
+    };
+  });
 };
 
 export const formatDashboardCurrency = formatCurrency;

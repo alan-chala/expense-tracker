@@ -12,11 +12,10 @@ export const useDashboardData = () => {
   const expenses = useExpenseStore((state) => state.expenses);
   const incomes = useIncomeStore((state) => state.incomes);
   const selectedMonth = useDashboardStore((state) => state.selectedMonth);
-  const monthlyBudget = useDashboardStore((state) => state.monthlyBudget);
   const setSelectedMonth = useDashboardStore((state) => state.setSelectedMonth);
   const summary = useMemo(
-    () => getDashboardSummary(expenses, incomes, selectedMonth, monthlyBudget),
-    [expenses, incomes, selectedMonth, monthlyBudget],
+    () => getDashboardSummary(expenses, incomes, selectedMonth),
+    [expenses, incomes, selectedMonth],
   );
 
   return {

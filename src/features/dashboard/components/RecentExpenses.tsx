@@ -21,7 +21,10 @@ export const RecentExpenses = ({ expenses }: RecentExpensesProps) => (
       <CardTitle className="font-sans text-sm font-semibold">
         Recent expenses
       </CardTitle>
-      <Link to="/expenses" className="text-xs text-blue-600 hover:underline">
+      <Link
+        to="/transactions"
+        className="text-xs text-blue-600 hover:underline"
+      >
         View all →
       </Link>
     </CardHeader>

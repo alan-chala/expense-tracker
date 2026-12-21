@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import {
   expenseCategories,
   expenseSchema,
@@ -173,6 +174,7 @@ export type ExpenseState = {
   month: string;
   currentPage: number;
   isFormOpen: boolean;
+  editingId: string | null;
   draft: ExpenseDraft;
   errors: ExpenseFieldErrors;
   setSearch: (search: string) => void;
@@ -180,6 +182,8 @@ export type ExpenseState = {
   setMonth: (month: string) => void;
   setPage: (page: number) => void;
   setFormOpen: (open: boolean) => void;
+  startEditing: (id: string) => void;
+  deleteExpense: (id: string) => void;
   updateDraft: <K extends keyof ExpenseDraft>(
     field: K,
     value: ExpenseDraft[K],
@@ -188,69 +192,114 @@ export type ExpenseState = {
   submitDraft: () => void;
 };
 
-export const useExpenseStore = create<ExpenseState>((set, get) => ({
-  expenses: initialExpenses,
-  search: "",
-  category: "",
-  month: getToday().slice(0, 7),
-  currentPage: 0,
-  isFormOpen: false,
-  draft: createInitialDraft(),
-  errors: {},
-  setSearch: (search) => set({ search, currentPage: 0 }),
-  setCategory: (category) => set({ category, currentPage: 0 }),
-  setMonth: (month) => set({ month, currentPage: 0 }),
-  setPage: (page) => set({ currentPage: Math.max(0, page) }),
-  setFormOpen: (isFormOpen) =>
-    set(
-      isFormOpen
-        ? { isFormOpen }
-        : { isFormOpen, draft: createInitialDraft(), errors: {} },
-    ),
-  updateDraft: (field, value) =>
-    set((state) => ({
-      draft: { ...state.draft, [field]: value },
-      errors: { ...state.errors, [field]: undefined },
-    })),
-  resetDraft: () =>
-    set({ isFormOpen: false, draft: createInitialDraft(), errors: {} }),
-  submitDraft: () => {
-    const result = expenseSchema.safeParse(get().draft);
-
-    if (!result.success) {
-      const errors: ExpenseFieldErrors = {};
-      for (const issue of result.error.issues) {
-        const field = issue.path[0];
-        if (
-          (field === "amount" ||
-            field === "date" ||
-            field === "category" ||
-            field === "description" ||
-            field === "paymentMethod" ||
-            field === "notes" ||
-            field === "recurringMonthly") &&
-          !errors[field]
-        ) {
-          errors[field] = issue.message;
-        }
-      }
-      set({ errors });
-      return;
-    }
-
-    const expense: Expense = {
-      ...result.data,
-      id: crypto.randomUUID(),
-    };
-
-    set((state) => ({
-      expenses: sortExpensesByDate([expense, ...state.expenses]),
+export const useExpenseStore = create<ExpenseState>()(
+  persist(
+    (set, get) => ({
+      expenses: initialExpenses,
+      search: "",
+      category: "",
+      month: getToday().slice(0, 7),
+      currentPage: 0,
       isFormOpen: false,
+      editingId: null,
       draft: createInitialDraft(),
       errors: {},
-    }));
-  },
-}));
+      setSearch: (search) => set({ search, currentPage: 0 }),
+      setCategory: (category) => set({ category, currentPage: 0 }),
+      setMonth: (month) => set({ month, currentPage: 0 }),
+      setPage: (page) => set({ currentPage: Math.max(0, page) }),
+      setFormOpen: (isFormOpen) =>
+        set(
+          isFormOpen
+            ? { isFormOpen }
+            : {
+                isFormOpen,
+                editingId: null,
+                draft: createInitialDraft(),
+                errors: {},
+              },
+        ),
+      startEditing: (id) => {
+        const expense = get().expenses.find((item) => item.id === id);
+        if (!expense) return;
+        set({
+          isFormOpen: true,
+          editingId: id,
+          draft: {
+            ...expense,
+            amount: String(expense.amount),
+          },
+          errors: {},
+        });
+      },
+      deleteExpense: (id) =>
+        set((state) => ({
+          expenses: state.expenses.filter((expense) => expense.id !== id),
+          currentPage: 0,
+        })),
+      updateDraft: (field, value) =>
+        set((state) => ({
+          draft: { ...state.draft, [field]: value },
+          errors: { ...state.errors, [field]: undefined },
+        })),
+      resetDraft: () =>
+        set({
+          isFormOpen: false,
+          editingId: null,
+          draft: createInitialDraft(),
+          errors: {},
+        }),
+      submitDraft: () => {
+        const { draft, editingId } = get();
+        const result = expenseSchema.safeParse(draft);
+
+        if (!result.success) {
+          const errors: ExpenseFieldErrors = {};
+          for (const issue of result.error.issues) {
+            const field = issue.path[0];
+            if (
+              (field === "amount" ||
+                field === "date" ||
+                field === "category" ||
+                field === "description" ||
+                field === "paymentMethod" ||
+                field === "notes" ||
+                field === "recurringMonthly") &&
+              !errors[field]
+            ) {
+              errors[field] = issue.message;
+            }
+          }
+          set({ errors });
+          return;
+        }
+
+        const expense: Expense = {
+          ...result.data,
+          id: editingId ?? crypto.randomUUID(),
+        };
+
+        set((state) => ({
+          expenses: sortExpensesByDate(
+            editingId
+              ? state.expenses.map((item) =>
+                  item.id === editingId ? expense : item,
+                )
+              : [expense, ...state.expenses],
+          ),
+          isFormOpen: false,
+          editingId: null,
+          draft: createInitialDraft(),
+          errors: {},
+        }));
+      },
+    }),
+    {
+      name: "expense-tracker-expenses",
+      partialize: (state) => ({ expenses: state.expenses }),
+    },
+  ),
+);
 
 const selectFilteredExpenses = (state: ExpenseState) =>
   filterExpenses(state.expenses, {

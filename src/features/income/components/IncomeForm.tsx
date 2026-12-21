@@ -1,4 +1,3 @@
-import type { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { paymentMethods, paymentMethodLabels } from "@/features/expenses/types";
@@ -26,8 +25,8 @@ export const IncomeForm = ({
   onSubmit,
   onCancel,
 }: IncomeFormProps) => {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
     onSubmit();
   };
 
@@ -139,7 +138,7 @@ export const IncomeForm = ({
             {paymentMethods.map((method) => (
               <label
                 key={method}
-                className="cursor-pointer rounded-lg border border-input px-3 py-2 text-xs transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
+                className="cursor-pointer rounded-lg border border-input px-3 py-2 text-xs transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground"
               >
                 <input
                   className="sr-only"
@@ -174,11 +173,11 @@ export const IncomeForm = ({
           type="button"
           variant="outline"
           onClick={onCancel}
-          className="h-10 flex-1 rounded-lg"
+          className="h-10 flex-1 rounded-lg cursor-pointer"
         >
           Cancel
         </Button>
-        <Button type="submit" className="h-10 flex-1 rounded-lg">
+        <Button type="submit" className="h-10 flex-1 rounded-lg cursor-pointer">
           Save income
         </Button>
       </div>
