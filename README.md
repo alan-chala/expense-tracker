@@ -1,35 +1,73 @@
-# React + TypeScript + Vite
+# Expense Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Description
 
-Currently, two official plugins are available:
+Expense Tracker is a browser-based app for keeping track of personal income and expenses. It includes a monthly dashboard with spending and cash-flow summaries, plus a transaction list for adding, editing, searching, filtering, and deleting entries. The app starts with sample expenses so the dashboard has data to display.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technologies
 
-## React Compiler
+- React 19 and TypeScript
+- Vite for local development and production builds
+- Zustand for state management and browser storage
+- Zod for income and expense form validation
+- React Router for page navigation
+- Recharts for dashboard charts
+- Tailwind CSS and reusable UI components for styling
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Installation
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+You need Node.js and npm installed.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+git clone https://github.com/alan-chala/expense-tracker.git
+cd expense-tracker
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the local URL printed by Vite in your terminal. To create and preview a production build, run `npm run build` and then `npm run preview`.
+
+No environment variables are required. Transactions are stored in the browser's local storage; there is no backend service.
+
+## Project structure
+
+```text
+public/                 Static assets, including the app icon and preview image
+src/
+  components/           Shared layout, navigation, and UI components
+  features/
+    dashboard/          Monthly dashboard state, calculations, and charts
+    expenses/           Expense types, validation, state, and form
+    income/             Income types, validation, state, and form
+    transactions/       Combined transaction types, filters, and table
+  pages/                Dashboard and transactions pages
+  App.tsx               App shell rendered inside the router
+  main.tsx              React entry point and router setup
+  index.css             Global styles and Tailwind setup
+index.html              HTML entry point and page metadata
+package.json            Dependencies and npm scripts
+vite.config.ts          Vite, React, Tailwind, and source alias configuration
+```
+
+## How it works
+
+`main.tsx` mounts the app inside React Router. `Layout` provides the shared header and maps `/` to the dashboard and `/transactions` to the transaction manager.
+
+On the transactions page, a user submits the income or expense form. The relevant Zustand store validates the draft with Zod, adds or updates the transaction, and persists the data in local storage. The page subscribes to store changes, so the list updates immediately. Search, month, and transaction-type filters are applied to a combined income-and-expense list before pagination.
+
+The dashboard reads both stores through `useDashboardData`. It calculates the selected month's totals, daily and category summaries, recent expenses, and six-month cash flow; the page then displays these results as cards, lists, and charts. The selected dashboard month is kept in a separate Zustand store.
+
+## Available scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Run the TypeScript project build, then create the production bundle. |
+| `npm run lint` | Check the code with Oxlint. |
+| `npm run preview` | Serve the production build locally for review. |
+
+## Screenshots
+
+![alt text](public/preview-image-1.png)
+
+![alt text](public/preview-image-2.png)
